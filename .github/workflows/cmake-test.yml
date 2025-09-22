@@ -1,0 +1,40 @@
+name: C++ CI with CMake  # Name of the workflow (shows in GitHub Actions tab)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest  # Use GitHub's Ubuntu runner (free, pre-installed with CMake 3.16+)
+
+    steps:
+    - uses: actions/checkout@v4  # Checks out your repo code
+
+    - name: Configure CMake
+      run: |
+        mkdir build
+        cd build
+        cmake .. -DCMAKE_BUILD_TYPE=Debug  # Configure in Debug mode for testing
+
+    - name: Build
+      run: cmake --build build --config Debug  # Build the project
+
+    - name: Run Unit Tests
+      run: ./build/unit-test.sh  # Assumes unit-test.sh is in root and executable; adjust path if built elsewhere
+      working-directory: .  # Run from repo root
+
+    - name: Run Full Tests
+      run: ./full-test.sh  # Run the full test script
+      working-directory: .
+
+    - name: Upload Test Results (if any)
+      uses: actions/upload-artifact@v4
+      if: always()  # Upload even on failure
+      with:
+        name: test-results
+        path: |
+          fileresult.txt  # From your ls; add more files if needed
+          build/  # Optional: Upload build dir for debugging
